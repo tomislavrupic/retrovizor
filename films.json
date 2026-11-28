@@ -1,0 +1,47 @@
+[
+  {
+    "id": "santiago",
+    "title": "A day in Santiago",
+    "cityIds": [
+      "santiago"
+    ],
+    "url": "https://youtu.be/2HaneFA94fo",
+    "poster": "assets/cover.jpg",
+    "durationLabel": "Santiago · Film",
+    "description": "Somewhere between a walk and a dream."
+  },
+  {
+    "id": "valparaiso",
+    "title": "Valparaíso",
+    "cityIds": [
+      "valparaiso",
+      "vina-del-mar"
+    ],
+    "src": "assets/video/valparaiso.mp4",
+    "poster": "assets/photos/V30.jpg",
+    "durationLabel": "2 min 19 sec · English subtitles",
+    "description": "From painted streets to the coast of Valparaíso and Viña del Mar."
+  },
+  {
+    "id": "montevideo",
+    "title": "Sin apuro",
+    "cityIds": [
+      "montevideo"
+    ],
+    "src": "assets/video/montevideo-sin-apuro.mp4",
+    "poster": "assets/photos/U20.jpg",
+    "durationLabel": "4 min 8 sec",
+    "description": "Montevideo in images, movement and sound."
+  },
+  {
+    "id": "punta",
+    "title": "A otro ritmo",
+    "cityIds": [
+      "punta"
+    ],
+    "src": "assets/video/punta-a-otro-ritmo.mp4",
+    "poster": "assets/photos/PU01.jpg",
+    "durationLabel": "3 min 29 sec",
+    "description": "A photographic journey along the Uruguay coast. Natural moments, field recordings and small bends in reality."
+  }
+]

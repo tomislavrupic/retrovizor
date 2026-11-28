@@ -9,13 +9,16 @@ photos = json.loads((root / 'photos.json').read_text())
 valparaiso = [p for p in photos if re.fullmatch(r'V\d{2}', p['id'])]
 chile_additions = [p for p in photos if re.fullmatch(r'C\d{2}', p['id'])]
 uruguay_additions = [p for p in photos if re.fullmatch(r'U\d{2}', p['id'])]
+punta_additions = [p for p in photos if re.fullmatch(r'PU\d{2}', p['id'])]
+assert len(punta_additions) == 37
+assert {p['id'] for p in punta_additions} == {f'PU{i:02}' for i in range(1,38)}
 assert len(uruguay_additions) == 22
 assert {p['id'] for p in uruguay_additions} == {f'U{i:02}' for i in range(1, len(uruguay_additions) + 1)}
 assert len(chile_additions) == 12
 assert {p['id'] for p in chile_additions} == {f'C{i:02}' for i in range(1, 13)}
-assert len(photos) == 97 + len(valparaiso) + len(chile_additions) + len(uruguay_additions)
+assert len(photos) == 97 + len(valparaiso) + len(chile_additions) + len(uruguay_additions) + len(punta_additions)
 assert {p['id'] for p in valparaiso} == {f'V{i:02}' for i in range(1, len(valparaiso) + 1)}
-baseline_photos = [p for p in photos if not p['id'].startswith(('V', 'C', 'U'))]
+baseline_photos = [p for p in photos if not p['id'].startswith(('V', 'C', 'U', 'PU'))]
 assert len(baseline_photos) == 97
 assert len({photo['id'] for photo in photos}) == len(photos)
 assert not ({'A03', 'A04', 'A10', 'A22', 'A30', 'A42'} & {p['id'] for p in photos})
@@ -24,16 +27,25 @@ for photo in photos:
     assert set(photo) == allowed
     assert (photo['lat'] is None) == (photo['lng'] is None)
     if photo['lat'] is not None:
-        if photo['id'].startswith('U'):
+        if photo['id'].startswith('PU'):
+            assert -35 < photo['lat'] < -34.5 and -55.5 < photo['lng'] < -54.4
+        elif photo['id'].startswith('U'):
             assert -35.1 < photo['lat'] < -34.6 and -56.7 < photo['lng'] < -55.8
         elif photo['id'].startswith('V') or (photo['id'].startswith('C') and photo['locationLabel'] in {'Valparaíso, Chile', 'Viña del Mar, Chile'}):
             assert -33.2 < photo['lat'] < -32.9 and -71.7 < photo['lng'] < -71.45
         else:
             assert -33.6 < photo['lat'] < -33.3 and -70.8 < photo['lng'] < -70.5
-    assert isinstance(photo['capturedAt'], str) and photo['capturedAt'].strip()
-    captured = datetime.fromisoformat(photo['capturedAt'].replace(' ', 'T'))
-    assert captured.date().isoformat() >= '2026-11-07'
-    if photo['id'].startswith('M'):
+    if photo['capturedAt'] is None:
+        assert photo['id']=='PU01' and photo['lat'] is None
+        captured=None
+    else:
+        assert isinstance(photo['capturedAt'], str) and photo['capturedAt'].strip()
+        captured = datetime.fromisoformat(photo['capturedAt'].replace(' ', 'T'))
+        assert captured.date().isoformat() >= '2026-11-07'
+    if photo['id'].startswith('PU'):
+        assert photo['title'].strip() and photo['locationLabel'].strip()
+        if photo['id']!='PU01': assert captured is not None and photo['lat'] is not None
+    elif photo['id'].startswith('M'):
         assert captured.date().isoformat() == '2026-11-12'
     elif photo['id'].startswith('U'):
         assert captured.date().isoformat() in {'2026-11-22', '2026-11-23'}
@@ -81,18 +93,19 @@ assert all(p['category'] == 'market' and p['locationLabel'] == 'La Vega Central,
 assert all(datetime.fromisoformat(p['capturedAt'].replace(' ', 'T')).date().isoformat() == '2026-11-12' for p in market_additions)
 assert all((root / p['image']).exists() and (root / p['thumb']).exists() for p in market_additions)
 sounds = json.loads((root / 'sounds.json').read_text())
-assert {sound['id'] for sound in sounds} == {'sunset', 'fountain', 'street'}
-assert len(sounds) == 3
+assert {sound['id'] for sound in sounds} == {'sunset', 'fountain', 'street','valparaiso-street','montevideo-rambla','punta-ocean'}
+assert len(sounds) == 6
 public_photo_ids = {p['id'] for p in photos if p['lat'] is not None}
 for sound in sounds:
-    assert set(sound) == {'id', 'title', 'src', 'durationLabel', 'photoIds', 'match', 'note'}
-    assert sound['photoIds'] and set(sound['photoIds']) <= public_photo_ids
+    assert set(sound) == {'id', 'title', 'src', 'durationLabel', 'photoIds', 'match', 'note', 'cityIds'}
+    assert set(sound['photoIds']) <= public_photo_ids
+    assert sound['photoIds'] or sound['match']=='collection'
     assert sound['src'].startswith('assets/audio/') and '..' not in sound['src']
     assert (root / sound['src']).stat().st_size > 1000
     assert sound['title'] and sound['durationLabel'] and sound['note']
     if sound['match'] == 'provisional':
         assert 'unconfirmed' in sound['note']
-    else:
+    elif sound['match']!='collection':
         assert sound['id'] == 'sunset' and sound['match'] == 'confirmed'
 assert next(s for s in sounds if s['id'] == 'fountain')['photoIds'] == ['N06']
 assert next(s for s in sounds if s['id'] == 'street')['photoIds'] == ['N04']
@@ -247,7 +260,35 @@ assert '/Users/' not in public_text
 assert not re.search(r'\b(?:Apt|Apartment|Depto)\.?\s*\d', public_text, re.I), 'Private apartment details must not be published'
 assert not re.search(r'\+56\s*\d', (root / 'shoot-plan-day4.json').read_text()), 'Crew and source contact numbers stay in the private call sheet'
 assert not list(root.glob('*.pdf')), 'Production source PDFs must remain outside public site'
-print(f'PASS: {len(photos)} photos (48 original selections + 17 supplied additions + {len(market_additions)} market photos + {len(valparaiso)} Valparaíso photos + {len(chile_additions)} Chile photos + {len(uruguay_additions)} Uruguay photos; {mapped_count} mapped), exclusions, stripped EXIF and assets; {len(places)} guide locations; {len(stops)} plan stops, {len(shot_ids)} shot tasks, references, pending locations and route legs.')
+print(f'PASS: {len(photos)} photos (48 original selections + 17 supplied additions + {len(market_additions)} market photos + {len(valparaiso)} Valparaíso photos + {len(chile_additions)} Chile photos + {len(uruguay_additions)} Montevideo photos + {len(punta_additions)} Punta coast photos; {mapped_count} mapped), exclusions, stripped EXIF and assets; {len(places)} guide locations; {len(stops)} plan stops, {len(shot_ids)} shot tasks, references, pending locations and route legs.')
 print(f'PASS: Day 3 has {len(day3["stops"])} entries, {len(day3_shots)} tasks, 2 public pins, and private-address/route checks.')
 print(f'PASS: Day 4 has {len(day4["stops"])} entries, {len(day4_shots)} tasks, 2 public pins; TBC venues, transfer holds and source timing conflict are preserved.')
 print(f'PASS: Master B-roll guide has {len(groups)} zones, {len(routes)} public route links and {sum(len(p["shots"]) for p in places) + len(scouting["generalShots"])} stable checklist tasks.')
+
+# City/media relationships are explicit; public assets carry no private provenance.
+cities=json.loads((root/'cities.json').read_text())
+films=json.loads((root/'films.json').read_text())
+city_ids={city['id'] for city in cities}
+assert len(city_ids)==len(cities)
+assert {'santiago','valparaiso','vina-del-mar','montevideo','punta'} <= city_ids
+assert set().union(*(set(city['photoIds']) for city in cities)) == photo_ids
+for city in cities:
+    assert city['name'] and city['country'] and city['description']
+    assert city['photoIds'] and set(city['photoIds']) <= photo_ids
+    assert len(city['photoIds']) == len(set(city['photoIds']))
+for sound in sounds:
+    assert sound['cityIds'] and set(sound['cityIds']) <= city_ids
+assert len(films)==4 and len({film['id'] for film in films})==4
+for film in films:
+    assert film['cityIds'] and set(film['cityIds']) <= city_ids
+    assert film['title'] and film['description'] and film['durationLabel']
+    assert (root/film['poster']).is_file()
+    if 'src' in film:
+        assert film['src'].startswith('assets/video/') and '..' not in film['src']
+        assert 1000 < (root/film['src']).stat().st_size < 95_000_000
+    else:
+        assert film['url'].startswith('https://youtu.be/')
+for filename in ['photos.json','sounds.json','cities.json','films.json']:
+    data=(root/filename).read_text()
+    assert '/Users/' not in data and 'source_sha256' not in data and 'source_path' not in data
+print(f'City collections verified: {len(cities)} collections, {len(films)} films, {len(sounds)} recordings.')

@@ -4,26 +4,80 @@
     "title": "Sunset atmosphere",
     "src": "assets/audio/santiago-sunset.mp3",
     "durationLabel": "30 sec",
-    "photoIds": ["N01", "N15", "N16", "N17"],
+    "photoIds": [
+      "N01",
+      "N15",
+      "N16",
+      "N17"
+    ],
     "match": "confirmed",
-    "note": "Recorded at the sunset viewpoint."
+    "note": "Recorded at the sunset viewpoint.",
+    "cityIds": [
+      "santiago"
+    ]
   },
   {
     "id": "fountain",
     "title": "Friends by the fountain",
     "src": "assets/audio/santiago-fountain.mp3",
     "durationLabel": "1 min 31 sec",
-    "photoIds": ["N06"],
+    "photoIds": [
+      "N06"
+    ],
     "match": "provisional",
-    "note": "Matched by capture time · recording location unconfirmed."
+    "note": "Matched by capture time · recording location unconfirmed.",
+    "cityIds": [
+      "santiago"
+    ]
   },
   {
     "id": "street",
     "title": "A cyclist between the columns",
     "src": "assets/audio/santiago-street.mp3",
     "durationLabel": "1 min 24 sec",
-    "photoIds": ["N04"],
+    "photoIds": [
+      "N04"
+    ],
     "match": "provisional",
-    "note": "Matched by capture time · recording location unconfirmed."
+    "note": "Matched by capture time · recording location unconfirmed.",
+    "cityIds": [
+      "santiago"
+    ]
+  },
+  {
+    "id": "valparaiso-street",
+    "title": "Street atmosphere",
+    "src": "assets/audio/valparaiso-street.mp3",
+    "durationLabel": "1 min 17 sec",
+    "photoIds": [],
+    "cityIds": [
+      "valparaiso"
+    ],
+    "match": "collection",
+    "note": "A city field recording. The microphone position is not mapped."
+  },
+  {
+    "id": "montevideo-rambla",
+    "title": "A moment by the Rambla",
+    "src": "assets/audio/montevideo-rambla.mp3",
+    "durationLabel": "2 sec",
+    "photoIds": [],
+    "cityIds": [
+      "montevideo"
+    ],
+    "match": "collection",
+    "note": "A brief original sound captured with a waterfront photograph."
+  },
+  {
+    "id": "punta-ocean",
+    "title": "Ocean, without hurry",
+    "src": "assets/audio/punta-ocean.mp3",
+    "durationLabel": "5 min 8 sec",
+    "photoIds": [],
+    "cityIds": [
+      "punta"
+    ],
+    "match": "collection",
+    "note": "The original ocean recording from the Punta journey. The microphone position is not mapped."
   }
 ]

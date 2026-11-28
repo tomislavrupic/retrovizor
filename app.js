@@ -2,7 +2,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state = { photos: [], visible: [], current: null, map: null, clusters: null, markers: new Map(), view: 'map', scouts: [], scoutGuide: {}, plans: [], plan: null, planLayer: null, planMarkers: new Map() };
+const state = { photos: [], visible: [], current: null, map: null, clusters: null, markers: new Map(), view: 'map', city: 'all', cities: [], films: [], scouts: [], scoutGuide: {}, plans: [], plan: null, planLayer: null, planMarkers: new Map() };
 const brollStorageScope = 'retrovizor-broll:chile-2026';
 let soundRecordings = [];
 let currentSound = 'sunset';
@@ -46,9 +46,8 @@ function photoTime(photo) {
   return new Intl.DateTimeFormat('en-GB', {timeZone, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}).format(timestamp);
 }
 function mapRegionTitle(photo) {
-  if(photo?.category==='valparaiso')return 'VALPARAÍSO, CHILE';
-  if(photo?.locationLabel?.includes('Uruguay'))return 'MONTEVIDEO, URUGUAY';
-  return 'SANTIAGO, CHILE';
+  const city=state.cities.find(item=>item.id===photoCityId(photo));
+  return city ? `${city.name}, ${city.country}`.toUpperCase() : 'PHOTO JOURNAL';
 }
 function hasPhotoLocation(photo) {return Number.isFinite(photo?.lat)&&Number.isFinite(photo?.lng);}
 function mapsDirectionsUrl(destination, {origin, waypoints, mode} = {}) {
@@ -67,11 +66,11 @@ function scoutDirectionsUrl(place) {
   return mapsDirectionsUrl(destination);
 }
 function announce(text) { $('announcement').textContent = text; }
-function soundForPhoto(id) { return soundRecordings.find(sound=>sound.photoIds.includes(id)); }
+function soundForPhoto(id) { return soundRecordings.find(sound=>sound.photoIds?.includes(id)); }
 function updatePhotoSound() {
   const sound=soundForPhoto(state.current?.id);
   $('photo-sound').hidden=!sound;
-  $('photo-sound').textContent=sound?.match==='provisional'?'Play time-matched recording ▶':'Play sunset atmosphere ▶';
+  $('photo-sound').textContent=sound?.match==='provisional'?'Play time-matched recording ▶':`Play ${sound?.title||'field recording'} ▶`;
 }
 function selectSound(id, {play=false}={}) {
   const sound=soundRecordings.find(item=>item.id===id);if(!sound)return;
@@ -81,23 +80,73 @@ function selectSound(id, {play=false}={}) {
   player.setAttribute('aria-label',`Play field recording: ${sound.title}`);
   $('soundscape-credit').textContent=`Field recording by Tomislav Rupić · ${sound.durationLabel}`;
   $('soundscape-note').textContent=sound.note;
-  $('sound-photo').href=`#photo=${sound.photoIds[0]}`;
+  $('sound-photo').hidden=!sound.photoIds?.length;
+  if(sound.photoIds?.length)$('sound-photo').href=`#photo=${sound.photoIds[0]}`;
   $('sound-download').href=sound.src;
   if(play){
     if(player.ended)player.currentTime=0;
-    player.play().catch(()=>announce('Press play in Sounds of Santiago to listen.'));
+    player.play().catch(()=>announce('Press play in the sound player to listen.'));
   }
 }
 async function initSounds() {
   try {
-    const response=await fetch('sounds.json?v=20261112-sound2');if(!response.ok)throw new Error('Field recordings unavailable');
+    const response=await fetch('sounds.json?v=20261128-cities2');if(!response.ok)throw new Error('Field recordings unavailable');
     soundRecordings=await response.json();
-    $('sound-select').replaceChildren(...soundRecordings.map(sound=>{const option=element('option','',sound.title);option.value=sound.id;return option;}));
-    $('sound-select').hidden=false;
-    selectSound(currentSound);updatePhotoSound();
+    renderCitySounds();updatePhotoSound();
     $('sound-select').addEventListener('change',()=>selectSound($('sound-select').value));
+    $('sound-player').addEventListener('play',()=>document.querySelectorAll('#film-grid video').forEach(video=>video.pause()));
     $('photo-sound').addEventListener('click',()=>{const sound=soundForPhoto(state.current?.id);if(sound){selectSound(sound.id,{play:true});$('sound-player').focus();}});
   }catch(error){console.error(error);}
+}
+function photoCityId(photo) {return state.cities.find(city=>!city.collection&&city.photoIds.includes(photo?.id))?.id||'all';}
+function cityPhotos() {return state.city==='all'?state.photos:state.photos.filter(photo=>state.cities.find(city=>city.id===state.city)?.photoIds.includes(photo.id));}
+function cityFilms() {return state.films.filter(film=>state.city==='all'||film.cityIds.includes(state.city));}
+function citySounds() {return soundRecordings.filter(sound=>state.city==='all'||sound.cityIds.includes(state.city));}
+function cityHash(view=state.view) {return `#city=${encodeURIComponent(state.city)}&view=${encodeURIComponent(view)}`;}
+function writeCityHash() {history.replaceState(null,'',`${location.pathname}${location.search}${cityHash()}`);}
+function renderCitySounds() {
+  const sounds=citySounds(),title=state.cities.find(city=>city.id===state.city)?.name;
+  $('soundscape-title').textContent=title?`Sounds of ${title}`:'Sounds of the journey';
+  $('soundscape').hidden=!sounds.length;
+  $('sound-select').replaceChildren(...sounds.map(sound=>{const option=element('option','',sound.title);option.value=sound.id;return option;}));
+  $('sound-select').hidden=sounds.length<2;
+  if(sounds.length)selectSound(sounds.some(sound=>sound.id===currentSound)?currentSound:sounds[0].id);
+  else {$('sound-player').pause();}
+  $('sound-grid').replaceChildren(...sounds.map(sound=>{
+    const card=element('article','sound-card');card.append(element('p','section-label',sound.durationLabel),element('h3','',sound.title),element('p','',sound.note));
+    const button=element('button','button','Listen');button.type='button';button.addEventListener('click',()=>{selectSound(sound.id,{play:true});$('sound-player').focus();});card.append(button);return card;
+  }));
+  if(!sounds.length)$('sound-grid').append(element('p','media-empty','No field recording has been added for this city yet.'));
+}
+function renderCityFilms() {
+  document.querySelectorAll('#film-grid video').forEach(video=>video.pause());
+  $('film-grid').replaceChildren(...cityFilms().map(film=>{
+    const card=element('article','film-card');
+    if(film.src){const video=element('video');video.controls=true;video.preload='none';video.playsInline=true;video.src=film.src;video.poster=film.poster;video.setAttribute('aria-label',film.title);video.addEventListener('play',()=>{$('sound-player').pause();document.querySelectorAll('#film-grid video').forEach(other=>{if(other!==video)other.pause();});});card.append(video);}
+    else {const link=externalLink('',film.url,'film-poster');const image=element('img');image.src=film.poster;image.alt=film.title;image.loading='lazy';link.append(image,element('span','film-play','Watch film'));card.append(link);}
+    const body=element('div','film-body');body.append(element('p','section-label',film.durationLabel),element('h3','',film.title),element('p','',film.description));if(film.url)body.append(externalLink('Watch on YouTube',film.url,'button'));card.append(body);return card;
+  }));
+  if(!cityFilms().length)$('film-grid').append(element('p','media-empty','No film has been added for this city yet. Explore its photographs and map.'));
+}
+function selectCity(id,{writeHash=true}={}) {
+  if(id!=='all'&&!state.cities.some(city=>city.id===id))return;
+  state.city=id;const city=state.cities.find(item=>item.id===id);
+  $('city-title').textContent=city?.name||'A place, a rhythm';
+  $('city-description').textContent=city?.description||'Cities remembered through films, photographs and field recordings.';
+  document.title=city?`${city.name} — Retrovizor`:'Retrovizor — Cities in images and sound';
+  document.querySelectorAll('[data-city]').forEach(button=>{button.classList.toggle('active',button.dataset.city===id);button.setAttribute('aria-pressed',String(button.dataset.city===id));});
+  $('place-filter').replaceChildren(new Option('All places in this collection','all'),...[...new Set(cityPhotos().map(photo=>photo.locationLabel))].map(place=>new Option(place,place)));
+  $('header-films').href=cityHash('films');
+  renderCollection();renderCityFilms();renderCitySounds();
+  if(state.view==='scout'||state.view==='plan')setView('map',{writeHash:false});
+  if(writeHash)writeCityHash();
+}
+async function initCities() {
+  const [cityResponse,filmResponse]=await Promise.all([fetch('cities.json?v=20261128-cities2'),fetch('films.json?v=20261128-cities2')]);
+  if(!cityResponse.ok||!filmResponse.ok)throw new Error('City collections unavailable');
+  state.cities=await cityResponse.json();state.films=await filmResponse.json();
+  const collections=[{id:'all',name:'All places',photoIds:state.photos.map(photo=>photo.id)},...state.cities];
+  $('city-navigation').replaceChildren(...collections.map(city=>{const button=element('button','city-button',city.name);button.type='button';button.dataset.city=city.id;button.append(element('span','city-count',String(city.photoIds.length)));button.addEventListener('click',()=>selectCity(city.id));return button;}));
 }
 function buildPhotoButton(photo, gallery = false) {
   const button = element('button', gallery ? 'gallery-card' : 'frame');
@@ -157,7 +206,7 @@ function overview() {
 }
 function renderCollection() {
   const filter=$('place-filter').value;
-  state.visible=state.photos.filter(p=>filter==='all'||p.locationLabel===filter);
+  state.visible=cityPhotos().filter(p=>filter==='all'||p.locationLabel===filter);
   $('filmstrip').replaceChildren(...state.visible.map(p=>buildPhotoButton(p)));
   $('gallery').replaceChildren(...state.visible.map(p=>buildPhotoButton(p,true)));
   const mappedCount=state.visible.filter(hasPhotoLocation).length;
@@ -169,12 +218,13 @@ function renderCollection() {
 }
 function selectPhoto(id, {pan=false,hash=true}={}) {
   const photo=state.photos.find(p=>p.id===id); if(!photo) return;
+  if(state.city!=='all'&&!cityPhotos().some(item=>item.id===photo.id))selectCity(photoCityId(photo),{writeHash:false});
   const previous=state.current;
   state.current=photo;
   const index=state.visible.findIndex(p=>p.id===id);
   $('selected-image').src=photo.image; $('selected-image').alt=photo.title;
   $('photo-title').textContent=photo.title; $('photo-place').textContent=photo.locationLabel||'Location not recorded';
-  $('photo-caption').textContent=captions[photo.category]||(photo.locationLabel?.includes('Uruguay')?'A moment from a day in Montevideo.':'A moment from a day in Santiago.');
+  $('photo-caption').textContent=captions[photo.category]||'A moment from the journey.';
   $('photo-time').textContent=photoTime(photo);
   const hasLocation=hasPhotoLocation(photo);
   const privateLocation=photo.locationLabel==='Private location';
@@ -201,7 +251,7 @@ function selectPhoto(id, {pan=false,hash=true}={}) {
       state.map.setView(marker.getLatLng(),Math.max(state.map.getZoom(),16),{animate:false});
     }
   }
-  if(hash) history.replaceState(null,'',`#photo=${encodeURIComponent(id)}`);
+  if(hash) history.replaceState(null,'',`#city=${state.city}&photo=${encodeURIComponent(id)}`);
   if($('lightbox').open) updateLightbox();
   announce(`${photo.title}. ${photo.locationLabel}. ${index+1} of ${state.visible.length}.`);
 }
@@ -227,9 +277,13 @@ function setView(view,{writeHash=true}={}) {
   $('explorer').classList.toggle('gallery-mode',view==='gallery');$('gallery').hidden=view!=='gallery';
   $('explorer').classList.toggle('scout-mode',view==='scout');$('scout').hidden=view!=='scout';
   $('explorer').classList.toggle('plan-mode',view==='plan');$('plan').hidden=view!=='plan';
-  for(const v of ['map','gallery','scout','plan']) {$(`${v}-tab`).classList.toggle('active',view===v);$(`${v}-tab`).setAttribute('aria-pressed',String(view===v));}
-  $('overview').hidden=view!=='map';$('place-filter').hidden=view==='scout'||view==='plan';document.querySelector('.filter-label').hidden=view==='scout'||view==='plan';$('archive').hidden=view==='scout'||view==='plan';
-  $('collection-count').hidden=view==='scout'||view==='plan';
+  for(const v of ['map','gallery','films','sounds','scout','plan']) {$(`${v}-tab`).classList.toggle('active',view===v);$(`${v}-tab`).setAttribute('aria-pressed',String(view===v));}
+  const mediaView=view==='films'||view==='sounds';
+  $('explorer').classList.toggle('media-mode',mediaView);$('films').hidden=view!=='films';$('sounds').hidden=view!=='sounds';
+  if(view!=='films')document.querySelectorAll('#film-grid video').forEach(video=>video.pause());
+  $('overview').hidden=view!=='map';$('place-filter').hidden=mediaView||view==='scout'||view==='plan';document.querySelector('.filter-label').hidden=mediaView||view==='scout'||view==='plan';$('archive').hidden=mediaView||view==='scout'||view==='plan';
+  $('collection-count').hidden=mediaView||view==='scout'||view==='plan';
+  if(writeHash&&['map','gallery','films','sounds'].includes(view))writeCityHash();
   const planLabels=view==='plan';
   $('map-region').setAttribute('aria-label',planLabels?'Filming stop locations':'Photograph locations');
   $('map').setAttribute('aria-label',planLabels?'Map of numbered filming stops':'Interactive map of photo locations');
@@ -459,6 +513,11 @@ function updateLightbox() {
 }
 function openLightbox() {if(!state.current) return;updateLightbox();if(!$('lightbox').open)$('lightbox').showModal();}
 function selectHash() {
+  const cityParams=new URLSearchParams(location.hash.slice(1));
+  const requestedCity=cityParams.get('city');
+  if(requestedCity&&(requestedCity==='all'||state.cities.some(city=>city.id===requestedCity)))selectCity(requestedCity,{writeHash:false});
+  const requestedView=cityParams.get('view');
+  if(['map','gallery','films','sounds'].includes(requestedView))setView(requestedView,{writeHash:false});
   if(location.hash==='#plan'||location.hash.startsWith('#plan=')||location.hash.startsWith('#plan&')){
     const params=new URLSearchParams(location.hash.slice(1));
     let id=params.get('plan')||'';let date=params.get('day')||'';
@@ -470,19 +529,19 @@ function selectHash() {
   if(state.scouts.some(p=>p.id===scoutId)){showScout(scoutId);return true;}
   const id=new URLSearchParams(location.hash.slice(1)).get('photo');
   if(state.photos.some(p=>p.id===id)) {
-    if(state.view==='scout'||state.view==='plan')setView('map');
-    if(!state.visible.some(p=>p.id===id)) {$('place-filter').value='all';renderCollection();}
+    if(!['map','gallery'].includes(state.view))setView('map',{writeHash:false});
+    if(!state.visible.some(p=>p.id===id)) {selectCity(photoCityId(state.photos.find(p=>p.id===id)),{writeHash:false});$('place-filter').value='all';renderCollection();}
     selectPhoto(id,{pan:true,hash:false});return true;
-  }return false;
+  }return Boolean(requestedCity||requestedView);
 }
 async function copyMemory() {
-  const url=new URL(location.href);url.hash=`photo=${state.current.id}`;
+  const url=new URL(location.href);url.hash=`city=${state.city}&photo=${state.current.id}`;
   try {await navigator.clipboard.writeText(url.href);$('share-photo').textContent='Link copied ✓';announce('Link copied to clipboard.');setTimeout(()=>$('share-photo').textContent='Copy link to this memory ↗',2200);}
   catch {window.prompt('Copy this memory’s link:',url.href);}
 }
 async function start() {
   try {
-    const response=await fetch('photos.json?v=20261123-uruguay2');if(!response.ok)throw new Error('Photo list unavailable');
+    const response=await fetch('photos.json?v=20261128-cities2');if(!response.ok)throw new Error('Photo list unavailable');
     const photos=await response.json();
     state.photos=photos.map((photo,index)=>({photo,index,timestamp:photoCaptureTime(photo)})).sort((a,b)=>{
       if(a.timestamp===null&&b.timestamp!==null)return 1;
@@ -491,21 +550,24 @@ async function start() {
       return a.index-b.index;
     }).map(item=>item.photo);
     if(!state.photos.length)throw new Error('Empty photo list');
+    await initCities();
     try {const scoutResponse=await fetch('scouting.json?v=20261112-broll1');if(!scoutResponse.ok)throw new Error('Scouting guide unavailable');state.scoutGuide=await scoutResponse.json();state.scouts=state.scoutGuide.locations;initScouting();}catch(error){$('scout-cards').textContent='The filming guide could not load. Reload the page to try again.';console.error(error);}
-    const planFiles=['shoot-plan.json?v=20261123-uruguay2','shoot-plan-day3.json?v=20261123-uruguay2','shoot-plan-day4.json?v=20261123-uruguay2'];
+    const planFiles=['shoot-plan.json?v=20261128-cities2','shoot-plan-day3.json?v=20261128-cities2','shoot-plan-day4.json?v=20261128-cities2'];
     const loadedPlans=await Promise.all(planFiles.map(async path=>{try{const response=await fetch(path);if(!response.ok)throw new Error(`Plan unavailable: ${path}`);return await response.json();}catch(error){console.error(error);return null;}}));
     state.plans=loadedPlans.filter(plan=>plan&&typeof plan.date==='string'&&Array.isArray(plan.stops)).sort((a,b)=>a.date.localeCompare(b.date));
     state.plan=latestPlan();
     [...new Set(state.photos.map(p=>p.locationLabel))].forEach(place=>{const option=element('option','',place);option.value=place;$('place-filter').append(option);});
-    initMap();renderCollection();renderPlan();
+    initMap();selectCity('all',{writeHash:false});renderPlan();await initSounds();
     if(!selectHash()) {const hero=state.photos.find(p=>p.id==='A48')||state.photos[0];selectPhoto(hero.id,{pan:false,hash:false});}
-    $('place-filter').addEventListener('change',()=>{renderCollection();history.replaceState(null,'',location.pathname+location.search);});
+    $('place-filter').addEventListener('change',()=>{renderCollection();writeCityHash();});
     $('overview').addEventListener('click',overview);
     $('previous').addEventListener('click',()=>stepPhoto(-1));$('next').addEventListener('click',()=>stepPhoto(1));
     $('lightbox-prev').addEventListener('click',()=>stepPhoto(-1));$('lightbox-next').addEventListener('click',()=>stepPhoto(1));
     $('open-photo').addEventListener('click',openLightbox);$('close-lightbox').addEventListener('click',()=>$('lightbox').close());
     $('lightbox').addEventListener('click',event=>{if(event.target===$('lightbox'))$('lightbox').close();});
     $('map-tab').addEventListener('click',()=>setView('map'));$('gallery-tab').addEventListener('click',()=>setView('gallery'));
+    $('films-tab').addEventListener('click',()=>setView('films'));$('sounds-tab').addEventListener('click',()=>setView('sounds'));
+    document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();setView('gallery');$('gallery').tabIndex=-1;$('gallery').focus();$('gallery').scrollIntoView({block:'start',behavior:'instant'});});
     $('scout-tab').addEventListener('click',()=>showScout());$('scout-filter').addEventListener('change',renderScouting);$('scout-group').addEventListener('change',renderScouting);
     $('plan-tab').addEventListener('click',()=>showPlan());
     $('photo-scout').addEventListener('click',()=>showScout(state.scouts.find(place=>place.photoIds?.includes(state.current.id))?.id));
@@ -513,5 +575,4 @@ async function start() {
     document.addEventListener('keydown',event=>{if(!$('lightbox').open)return;if(event.key==='ArrowLeft'){event.preventDefault();stepPhoto(-1);}if(event.key==='ArrowRight'){event.preventDefault();stepPhoto(1);}});
   }catch(error){$('load-error').hidden=false;$('collection-count').textContent='Photographs unavailable';console.error(error);}
 }
-initSounds();
 start();

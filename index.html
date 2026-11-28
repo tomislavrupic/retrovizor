@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060a0d">
-  <title>A Day in Santiago — Retrovizor</title>
-  <meta name="description" content="A day in Santiago, somewhere between a walk and a dream. Explore Tomislav Rupić’s photographs on an interactive map.">
-  <meta property="og:title" content="A Day in Santiago — Retrovizor">
-  <meta property="og:description" content="A photographic walk through Santiago. Open the map and explore the memories.">
+  <title>Retrovizor — Cities in images and sound</title>
+  <meta name="description" content="Films, photographs and field recordings from Chile and Uruguay by Tomislav Rupić.">
+  <meta property="og:title" content="Retrovizor — Cities in images and sound">
+  <meta property="og:description" content="Explore each city through its films, photographs, sounds and map.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tomislavrupic.github.io/retrovizor/">
   <meta property="og:image" content="https://tomislavrupic.github.io/retrovizor/assets/cover.jpg">
@@ -16,28 +16,29 @@
   <link rel="stylesheet" href="assets/vendor/leaflet.css">
   <link rel="stylesheet" href="assets/vendor/MarkerCluster.css">
   <link rel="stylesheet" href="assets/pix7-tokens.css">
-  <link rel="stylesheet" href="style.css?v=20261123-uruguay2">
+  <link rel="stylesheet" href="style.css?v=20261128-cities2">
   <script defer src="assets/vendor/leaflet.js"></script>
   <script defer src="assets/vendor/leaflet.markercluster.js"></script>
-  <script defer src="app.js?v=20261123-uruguay2"></script>
+  <script defer src="app.js?v=20261128-cities2"></script>
 </head>
 <body>
   <a class="skip-link" href="#archive">Skip to photographs</a>
   <header class="site-header">
-    <div class="identity"><span class="wordmark">RETROVIZOR<span class="wordmark-dot">.</span></span><span class="edition">PHOTO JOURNAL / 01</span></div>
-    <div class="project"><h1>A day in Santiago</h1><p>Somewhere between a walk and a dream.</p></div>
-    <a class="button film-link" href="https://youtu.be/2HaneFA94fo" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z"/></svg><span>Watch the film</span></a>
+    <div class="identity"><span class="wordmark">RETROVIZOR<span class="wordmark-dot">.</span></span><span class="edition">FILMS · PHOTOGRAPHS · SOUND</span></div>
+    <div class="project"><h1 id="city-title">A place, a rhythm</h1><p id="city-description">Cities remembered through images and sound.</p></div>
+    <a class="button film-link" id="header-films" href="#city=all&amp;view=films"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z"/></svg><span>Watch films</span></a>
   </header>
 
   <main>
+    <nav id="city-navigation" class="city-navigation" aria-label="City collections"></nav>
     <div class="explore-toolbar">
-      <div class="view-tabs" aria-label="View"><button id="map-tab" aria-pressed="true" class="active">Map</button><button id="gallery-tab" aria-pressed="false">Archive</button><button id="scout-tab" aria-pressed="false">Filming guide</button><button id="plan-tab" aria-pressed="false">Shoot plan</button></div>
+      <div class="view-tabs" aria-label="View"><button id="map-tab" aria-pressed="true" class="active">Map</button><button id="gallery-tab" aria-pressed="false">Photographs</button><button id="films-tab" aria-pressed="false">Films</button><button id="sounds-tab" aria-pressed="false">Sounds</button><button id="scout-tab" aria-pressed="false">Filming guide</button><button id="plan-tab" aria-pressed="false">Shoot plan</button></div>
       <label class="filter-label" for="place-filter">Place</label><select id="place-filter" aria-label="Filter photographs by place"><option value="all">All places</option></select>
       <button id="overview" class="quiet-button">Show all pins</button>
       <span id="collection-count" class="technical toolbar-count">Loading photographs…</span>
     </div>
 
-    <section class="soundscape" aria-labelledby="soundscape-title">
+    <section id="soundscape" class="soundscape" aria-labelledby="soundscape-title">
       <div class="soundscape-caption"><h2 id="soundscape-title">Sounds of Santiago</h2><p id="soundscape-credit">Field recording by Tomislav Rupić · 30 sec</p><p id="soundscape-note">Recorded at the sunset viewpoint.</p></div>
       <select id="sound-select" aria-label="Choose a field recording" hidden></select>
       <audio id="sound-player" controls preload="none" aria-label="Play the Santiago sunset atmosphere" aria-describedby="soundscape-note" src="assets/audio/santiago-sunset.mp3">Listen to the <a id="sound-download" href="assets/audio/santiago-sunset.mp3">field recording</a>.</audio>
@@ -65,6 +66,8 @@
         </div>
       </aside>
       <section id="gallery" class="gallery" aria-label="Photograph archive" hidden></section>
+      <section id="films" class="city-media" aria-labelledby="films-title" hidden><div class="media-heading"><p class="section-label">Moving images</p><h2 id="films-title">Films</h2></div><div id="film-grid" class="film-grid"></div></section>
+      <section id="sounds" class="city-media" aria-labelledby="sounds-title" hidden><div class="media-heading"><p class="section-label">Listen to the place</p><h2 id="sounds-title">Field recordings</h2><p>Original atmospheres, recorded along the way. Choose a recording, then press play.</p></div><div id="sound-grid" class="sound-grid"></div></section>
       <section id="scout" class="scout" aria-labelledby="scout-title" lang="hr" hidden>
         <div class="scout-intro"><div><p class="section-label">Čile / mala dokumentarna ekipa / studeni 2026.</p><h2 id="scout-title">Santiago · B-roll za preostale dane</h2><p>Zbirni popis kadrova, lokacija i mogućih ruta. Biramo područje prema intervjuima, svjetlu i dostupnosti; ovo nije raspored za pojedini dan.</p><p id="scout-progress" class="technical" aria-live="polite"></p></div><a class="button" href="#scout" id="share-guide">Poveznica na vodič ↗</a></div>
         <div class="scout-toolbar"><label for="scout-group">Područje</label><select id="scout-group"><option value="all">Svih šest područja</option></select><label for="scout-filter">Prikaži</label><select id="scout-filter"><option value="all">Sve lokacije</option><option value="photographed">Fotografirane lokacije</option><option value="new">Nove lokacije za izvid</option></select><span id="scout-count" class="technical" aria-live="polite"></span></div>
@@ -87,7 +90,7 @@
     <noscript><p class="load-error">Enable JavaScript to explore this photo map. You can also <a href="https://youtu.be/2HaneFA94fo">watch the Santiago film</a>.</p></noscript>
   </main>
 
-  <footer><span>Photographs by Tomislav Rupić</span><span class="footer-note" id="map-footer-note">Pins follow the original photo geotags.</span><a href="https://youtu.be/2HaneFA94fo" target="_blank" rel="noopener">A day in Santiago ↗</a></footer>
+  <footer><span>Photographs by Tomislav Rupić</span><span class="footer-note" id="map-footer-note">Pins follow the original photo geotags.</span><a href="#city=all&amp;view=films">Films from the journey</a></footer>
   <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
   <dialog id="lightbox" aria-label="Photograph viewer">
     <div class="lightbox-header"><span id="lightbox-title"></span><button id="close-lightbox" aria-label="Close photograph viewer">Close ×</button></div>
