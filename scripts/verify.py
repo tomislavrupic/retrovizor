@@ -12,7 +12,7 @@ uruguay_additions = [p for p in photos if re.fullmatch(r'U\d{2}', p['id'])]
 punta_additions = [p for p in photos if re.fullmatch(r'PU\d{2}', p['id'])]
 assert len(punta_additions) == 37
 assert {p['id'] for p in punta_additions} == {f'PU{i:02}' for i in range(1,38)}
-assert len(uruguay_additions) == 22
+assert len(uruguay_additions) == 64
 assert {p['id'] for p in uruguay_additions} == {f'U{i:02}' for i in range(1, len(uruguay_additions) + 1)}
 assert len(chile_additions) == 12
 assert {p['id'] for p in chile_additions} == {f'C{i:02}' for i in range(1, 13)}
