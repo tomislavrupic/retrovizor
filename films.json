@@ -43,5 +43,16 @@
     "poster": "assets/photos/PU01.jpg",
     "durationLabel": "3 min 29 sec",
     "description": "A photographic journey along the Uruguay coast. Natural moments, field recordings and small bends in reality."
+  },
+  {
+    "id": "buenos-aires",
+    "title": "Todavía no me voy",
+    "cityIds": [
+      "buenos-aires"
+    ],
+    "src": "assets/video/buenos-aires-todavia-no-me-voy.mp4",
+    "poster": "assets/photos/BA58.jpg",
+    "durationLabel": "3 min · Buenos Aires",
+    "description": "A continuous journey through someone’s memory of Buenos Aires. From the skyline to the streets, through a few steps of tango, then one last moment beneath a tree. Photographs edited and animated with AI; music created with Suno."
   }
 ]

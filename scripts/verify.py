@@ -10,15 +10,18 @@ valparaiso = [p for p in photos if re.fullmatch(r'V\d{2}', p['id'])]
 chile_additions = [p for p in photos if re.fullmatch(r'C\d{2}', p['id'])]
 uruguay_additions = [p for p in photos if re.fullmatch(r'U\d{2}', p['id'])]
 punta_additions = [p for p in photos if re.fullmatch(r'PU\d{2}', p['id'])]
+buenos_aires_additions = [p for p in photos if re.fullmatch(r'BA\d{2}', p['id'])]
+assert len(buenos_aires_additions) == 58
+assert {p['id'] for p in buenos_aires_additions} == {f'BA{i:02}' for i in range(1,59)}
 assert len(punta_additions) == 37
 assert {p['id'] for p in punta_additions} == {f'PU{i:02}' for i in range(1,38)}
 assert len(uruguay_additions) == 64
 assert {p['id'] for p in uruguay_additions} == {f'U{i:02}' for i in range(1, len(uruguay_additions) + 1)}
 assert len(chile_additions) == 12
 assert {p['id'] for p in chile_additions} == {f'C{i:02}' for i in range(1, 13)}
-assert len(photos) == 97 + len(valparaiso) + len(chile_additions) + len(uruguay_additions) + len(punta_additions)
+assert len(photos) == 97 + len(valparaiso) + len(chile_additions) + len(uruguay_additions) + len(punta_additions) + len(buenos_aires_additions)
 assert {p['id'] for p in valparaiso} == {f'V{i:02}' for i in range(1, len(valparaiso) + 1)}
-baseline_photos = [p for p in photos if not p['id'].startswith(('V', 'C', 'U', 'PU'))]
+baseline_photos = [p for p in photos if not p['id'].startswith(('V', 'C', 'U', 'PU', 'BA'))]
 assert len(baseline_photos) == 97
 assert len({photo['id'] for photo in photos}) == len(photos)
 assert not ({'A03', 'A04', 'A10', 'A22', 'A30', 'A42'} & {p['id'] for p in photos})
@@ -27,7 +30,9 @@ for photo in photos:
     assert set(photo) == allowed
     assert (photo['lat'] is None) == (photo['lng'] is None)
     if photo['lat'] is not None:
-        if photo['id'].startswith('PU'):
+        if photo['id'].startswith('BA'):
+            assert -34.8 < photo['lat'] < -34.4 and -58.6 < photo['lng'] < -58.2
+        elif photo['id'].startswith('PU'):
             assert -35 < photo['lat'] < -34.5 and -55.5 < photo['lng'] < -54.4
         elif photo['id'].startswith('U'):
             assert -35.1 < photo['lat'] < -34.6 and -56.7 < photo['lng'] < -55.8
@@ -36,13 +41,18 @@ for photo in photos:
         else:
             assert -33.6 < photo['lat'] < -33.3 and -70.8 < photo['lng'] < -70.5
     if photo['capturedAt'] is None:
-        assert photo['id']=='PU01' and photo['lat'] is None
+        assert (photo['id']=='PU01' and photo['lat'] is None) or photo['id'].startswith('BA')
         captured=None
     else:
         assert isinstance(photo['capturedAt'], str) and photo['capturedAt'].strip()
         captured = datetime.fromisoformat(photo['capturedAt'].replace(' ', 'T'))
         assert captured.date().isoformat() >= '2026-11-07'
-    if photo['id'].startswith('PU'):
+    if photo['id'].startswith('BA'):
+        assert photo['title'].strip() and photo['locationLabel'].strip()
+        assert photo['image'] == f"assets/photos/{photo['id']}.jpg"
+        assert photo['thumb'] == f"assets/thumbs/{photo['id']}.jpg"
+        assert 'Argentina' in photo['locationLabel'] or photo['locationLabel'] == 'Location not recorded'
+    elif photo['id'].startswith('PU'):
         assert photo['title'].strip() and photo['locationLabel'].strip()
         if photo['id']!='PU01': assert captured is not None and photo['lat'] is not None
     elif photo['id'].startswith('M'):
@@ -260,7 +270,7 @@ assert '/Users/' not in public_text
 assert not re.search(r'\b(?:Apt|Apartment|Depto)\.?\s*\d', public_text, re.I), 'Private apartment details must not be published'
 assert not re.search(r'\+56\s*\d', (root / 'shoot-plan-day4.json').read_text()), 'Crew and source contact numbers stay in the private call sheet'
 assert not list(root.glob('*.pdf')), 'Production source PDFs must remain outside public site'
-print(f'PASS: {len(photos)} photos (48 original selections + 17 supplied additions + {len(market_additions)} market photos + {len(valparaiso)} Valparaíso photos + {len(chile_additions)} Chile photos + {len(uruguay_additions)} Montevideo photos + {len(punta_additions)} Punta coast photos; {mapped_count} mapped), exclusions, stripped EXIF and assets; {len(places)} guide locations; {len(stops)} plan stops, {len(shot_ids)} shot tasks, references, pending locations and route legs.')
+print(f'PASS: {len(photos)} photos (48 original selections + 17 supplied additions + {len(market_additions)} market photos + {len(valparaiso)} Valparaíso photos + {len(chile_additions)} Chile photos + {len(uruguay_additions)} Montevideo photos + {len(punta_additions)} Punta coast photos + {len(buenos_aires_additions)} Buenos Aires photos; {mapped_count} mapped), exclusions, stripped EXIF and assets; {len(places)} guide locations; {len(stops)} plan stops, {len(shot_ids)} shot tasks, references, pending locations and route legs.')
 print(f'PASS: Day 3 has {len(day3["stops"])} entries, {len(day3_shots)} tasks, 2 public pins, and private-address/route checks.')
 print(f'PASS: Day 4 has {len(day4["stops"])} entries, {len(day4_shots)} tasks, 2 public pins; TBC venues, transfer holds and source timing conflict are preserved.')
 print(f'PASS: Master B-roll guide has {len(groups)} zones, {len(routes)} public route links and {sum(len(p["shots"]) for p in places) + len(scouting["generalShots"])} stable checklist tasks.')
@@ -270,7 +280,8 @@ cities=json.loads((root/'cities.json').read_text())
 films=json.loads((root/'films.json').read_text())
 city_ids={city['id'] for city in cities}
 assert len(city_ids)==len(cities)
-assert {'santiago','valparaiso','vina-del-mar','montevideo','punta'} <= city_ids
+assert {'santiago','valparaiso','vina-del-mar','montevideo','punta','buenos-aires'} <= city_ids
+assert next(city for city in cities if city['id']=='buenos-aires')['photoIds'] == [f'BA{i:02}' for i in range(1,59)]
 assert set().union(*(set(city['photoIds']) for city in cities)) == photo_ids
 for city in cities:
     assert city['name'] and city['country'] and city['description']
@@ -278,7 +289,10 @@ for city in cities:
     assert len(city['photoIds']) == len(set(city['photoIds']))
 for sound in sounds:
     assert sound['cityIds'] and set(sound['cityIds']) <= city_ids
-assert len(films)==4 and len({film['id'] for film in films})==4
+assert len(films)==5 and len({film['id'] for film in films})==5
+ba_film = next(film for film in films if film['id']=='buenos-aires')
+assert ba_film['cityIds'] == ['buenos-aires'] and ba_film['poster'] == 'assets/photos/BA58.jpg'
+assert ba_film['src'] == 'assets/video/buenos-aires-todavia-no-me-voy.mp4'
 for film in films:
     assert film['cityIds'] and set(film['cityIds']) <= city_ids
     assert film['title'] and film['description'] and film['durationLabel']
