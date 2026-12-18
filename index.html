@@ -2,99 +2,136 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060a0d">
-  <title>Retrovizor — Cities in images and sound</title>
-  <meta name="description" content="Films, photographs and field recordings from Chile, Uruguay and Argentina by Tomislav Rupić.">
-  <meta property="og:title" content="Retrovizor — Cities in images and sound">
-  <meta property="og:description" content="Explore each city through its films, photographs, sounds and map.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <title>Retrovizor — Tomislav Rupić</title>
+  <meta name="description" content="Tomislav Rupić’s travel archive. Explore photographs, films and a map of Chile, Uruguay and Argentina.">
+  <meta property="og:title" content="Retrovizor — Tomislav Rupić">
+  <meta property="og:description" content="Photographs and films from Chile, Uruguay and Argentina.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tomislavrupic.github.io/retrovizor/">
-  <meta property="og:image" content="https://tomislavrupic.github.io/retrovizor/assets/cover.jpg">
+  <meta property="og:image" content="https://tomislavrupic.github.io/retrovizor/assets/photos/BA92.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.svg?v=archive1" type="image/svg+xml">
   <link rel="stylesheet" href="assets/vendor/leaflet.css">
   <link rel="stylesheet" href="assets/vendor/MarkerCluster.css">
   <link rel="stylesheet" href="assets/pix7-tokens.css">
-  <link rel="stylesheet" href="style.css?v=20261218-wide1">
-  <script defer src="assets/vendor/leaflet.js"></script>
-  <script defer src="assets/vendor/leaflet.markercluster.js"></script>
-  <script defer src="app.js?v=20261218-wide1"></script>
+  <link rel="stylesheet" href="style.css?v=20261218-archive1">
+  <script defer src="app.js?v=20261218-archive1"></script>
 </head>
 <body>
-  <a class="skip-link" href="#archive">Skip to photographs</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3m1 8 8-8"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
+    <symbol id="contact" viewBox="0 0 24 24"><path stroke-width="5.7" stroke-linecap="butt" d="M2 4.6h5.6m1.6 0h5.6m1.6 0H22M2 12h5.6m1.6 0h5.6m1.6 0H22M2 19.4h5.6m1.6 0h5.6m1.6 0H22"/></symbol>
+  </svg>
+  <a class="skip-link" href="#archive">Skip to archive</a>
   <header class="site-header">
-    <div class="identity"><span class="wordmark">RETROVIZOR<span class="wordmark-dot">.</span></span><span class="edition">FILMS · PHOTOGRAPHS · SOUND</span></div>
-    <div class="project"><h1 id="city-title">A place, a rhythm</h1><p id="city-description">Cities remembered through images and sound.</p></div>
-    <a class="button film-link" id="header-films" href="#city=all&amp;view=films"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z"/></svg><span>Watch films</span></a>
+    <a class="identity" href="./" aria-label="Retrovizor home">
+      <svg viewBox="0 0 36 32" aria-hidden="true"><path d="M12 3H3v8m21-8h9v8M3 21v8h9m21-8v8h-9"/><circle cx="18" cy="16" r="6.3"/></svg>
+      Retrovizor
+    </a>
+    <nav class="views" aria-label="Archive">
+      <a href="#city=all&amp;view=gallery" data-view="gallery" id="gallery-tab" aria-current="page">Photographs</a>
+      <a href="#city=all&amp;view=films" data-view="films" id="films-tab">Films</a>
+      <a href="#city=all&amp;view=map" data-view="map" id="map-tab">Map</a>
+    </nav>
+    <div class="header-end"><span>Tomislav Rupić</span><button id="open-search" aria-expanded="false" aria-controls="search-bar" aria-label="Search the archive" title="Search (/)"><svg><use href="#search"/></svg></button></div>
   </header>
-
-  <main>
-    <nav id="city-navigation" class="city-navigation" aria-label="City collections"></nav>
-    <div class="explore-toolbar">
-      <div class="view-tabs" aria-label="View"><button id="map-tab" aria-pressed="true" class="active">Map</button><button id="gallery-tab" aria-pressed="false">Photographs</button><button id="films-tab" aria-pressed="false">Films</button><button id="sounds-tab" aria-pressed="false">Sounds</button><button id="scout-tab" aria-pressed="false">Filming guide</button><button id="plan-tab" aria-pressed="false">Shoot plan</button></div>
-      <label class="filter-label" for="place-filter">Place</label><select id="place-filter" aria-label="Filter photographs by place"><option value="all">All places</option></select>
-      <button id="overview" class="quiet-button">Show all pins</button>
-      <span id="collection-count" class="technical toolbar-count">Loading photographs…</span>
-    </div>
-
-    <section id="soundscape" class="soundscape" aria-labelledby="soundscape-title">
-      <div class="soundscape-caption"><h2 id="soundscape-title">Sounds of Santiago</h2><p id="soundscape-credit">Field recording by Tomislav Rupić · 30 sec</p><p id="soundscape-note">Recorded at the sunset viewpoint.</p></div>
-      <select id="sound-select" aria-label="Choose a field recording" hidden></select>
-      <audio id="sound-player" controls preload="none" aria-label="Play the Santiago sunset atmosphere" aria-describedby="soundscape-note" src="assets/audio/santiago-sunset.mp3">Listen to the <a id="sound-download" href="assets/audio/santiago-sunset.mp3">field recording</a>.</audio>
-      <a id="sound-photo" class="soundscape-photo" href="#photo=N01">See photograph ↗</a>
+  <main id="archive" tabindex="-1">
+    <h1 class="sr-only" id="archive-title">Photographs by Tomislav Rupić</h1>
+    <section id="feature" aria-label="Featured photographs" hidden>
+      <button id="open-feature" aria-label="Open featured photograph"><img id="feature-image" alt="" fetchpriority="high"></button>
+      <div class="feature-caption">
+        <p id="feature-meta" class="eyebrow"></p>
+        <h2><a id="feature-city" href="#city=buenos-aires&amp;view=gallery"><span id="city-title"></span><svg aria-hidden="true"><use href="#diagonal"/></svg></a></h2>
+      </div>
+      <div class="feature-controls">
+        <span class="progress" aria-hidden="true"><span id="frame-number"></span><span class="track"><i></i></span><span id="frame-total"></span></span>
+        <button class="round back" id="feature-prev" aria-label="Previous featured photograph"><svg><use href="#arrow"/></svg></button>
+        <button class="round" id="feature-next" aria-label="Next featured photograph"><svg><use href="#arrow"/></svg></button>
+      </div>
     </section>
-
-    <div id="explorer" class="explorer">
-      <section class="map-region" id="map-region" aria-label="Photograph locations">
-        <div id="map" aria-label="Interactive map of photo locations"></div>
-        <div class="map-note"><span id="map-note-title">SANTIAGO, CHILE</span><p id="map-note-copy">Choose a photograph to explore a moment.</p></div>
-        <p id="map-message" class="map-message" hidden></p>
-      </section>
-      <aside id="selection" class="selection" aria-labelledby="photo-title">
-        <div class="selection-heading"><span class="section-label">Selected memory</span><span id="photo-index" class="technical"></span></div>
-        <button id="open-photo" class="photo-stage" aria-label="Open selected photograph full size"><img id="selected-image" alt="" fetchpriority="high"><span class="expand-label">View photograph ↗</span></button>
-        <div class="photo-details">
-          <p id="photo-place" class="section-label"></p><h2 id="photo-title">A walk through Santiago</h2>
-          <p id="photo-caption" class="photo-caption">The streets, the hills, and the little moments in between.</p>
-          <dl class="metadata"><div><dt>Captured</dt><dd id="photo-time">—</dd></div><div><dt>Location</dt><dd id="photo-coordinates">—</dd></div></dl>
-          <a id="photo-directions" class="button photo-directions" target="_blank" rel="noopener" hidden>Google Maps directions ↗</a>
-          <div class="photo-navigation"><button id="previous" aria-label="Previous photograph">← <span>Previous</span></button><button id="next" aria-label="Next photograph"><span>Next</span> →</button></div>
-          <button id="share-photo" class="quiet-button share-photo">Copy link to this memory ↗</button>
-          <button id="photo-scout" class="quiet-button share-photo" hidden>Filming notes for this place ↗</button>
-          <button id="photo-sound" class="quiet-button share-photo" hidden>Play matching field recording ▶</button>
+    <div id="search-bar" hidden>
+      <svg aria-hidden="true"><use href="#search"/></svg>
+      <input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="Search the archive" aria-label="Search by title, place or subject">
+      <button id="close-search" aria-label="Close search"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="toolbar" class="toolbar" hidden>
+      <nav id="city-navigation" aria-label="Filter by collection"></nav>
+      <label class="mobile-city">
+        <span id="city-name"></span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+        <select id="city-select" aria-label="Filter by collection"></select>
+      </label>
+      <div id="photo-tools" class="tools">
+        <label class="sort" title="Sort photographs"><svg aria-hidden="true"><use href="#sort"/></svg><span id="sort-name">Curated</span>
+          <select id="order" aria-label="Sort photographs"><option value="curated">Curated</option><option value="latest">Newest first</option><option value="oldest">Oldest first</option></select>
+        </label>
+        <button id="grid-view" aria-label="Large grid" title="Large grid" aria-pressed="true"><svg><use href="#grid"/></svg></button>
+        <button id="contact-view" aria-label="Compact grid" title="Compact grid" aria-pressed="false"><svg><use href="#contact"/></svg></button>
+      </div>
+      <div id="map-tools" class="tools" hidden>
+        <select id="place-filter" aria-label="Filter by place"></select>
+        <button id="overview" class="text-action">Fit map</button>
+      </div>
+    </div>
+    <p id="loading" role="status">Loading archive…</p>
+    <p id="load-error" hidden>The archive couldn’t load. <button id="retry">Try again</button></p>
+    <section id="gallery" aria-label="Photographs" hidden></section>
+    <section id="films" aria-label="Films" hidden><div id="film-grid"></div></section>
+    <section id="map-region" aria-label="Photograph locations" hidden>
+      <div class="map-wrap">
+        <div id="map" aria-label="Interactive photo map"></div>
+        <p id="map-message" hidden></p>
+      </div>
+      <aside id="selection" aria-label="Selected photograph">
+        <button id="open-photo" aria-label="Open photograph"><img id="selected-image" alt=""></button>
+        <div class="map-info">
+          <p id="photo-place" class="eyebrow"></p>
+          <h2 id="photo-title"></h2>
+          <p id="photo-time" class="sub"></p>
+          <p id="photo-coordinates" class="sub"></p>
+          <div class="actions">
+            <a id="photo-directions" class="text-action" target="_blank" rel="noopener" hidden>Directions <svg><use href="#diagonal"/></svg></a>
+            <button id="share-photo" class="text-action"><svg><use href="#link"/></svg><span>Copy link</span></button>
+          </div>
+        </div>
+        <div class="map-controls">
+          <span id="photo-index" class="counter"></span>
+          <button class="back round" id="previous" aria-label="Previous map photograph"><svg><use href="#arrow"/></svg></button>
+          <button class="round" id="next" aria-label="Next map photograph"><svg><use href="#arrow"/></svg></button>
         </div>
       </aside>
-      <section id="gallery" class="gallery" aria-label="Photograph archive" hidden></section>
-      <section id="films" class="city-media" aria-labelledby="films-title" hidden><div class="media-heading"><p class="section-label">Moving images</p><h2 id="films-title">Films</h2></div><div id="film-grid" class="film-grid"></div></section>
-      <section id="sounds" class="city-media" aria-labelledby="sounds-title" hidden><div class="media-heading"><p class="section-label">Listen to the place</p><h2 id="sounds-title">Field recordings</h2><p>Original atmospheres, recorded along the way. Choose a recording, then press play.</p></div><div id="sound-grid" class="sound-grid"></div></section>
-      <section id="scout" class="scout" aria-labelledby="scout-title" lang="hr" hidden>
-        <div class="scout-intro"><div><p class="section-label">Čile / mala dokumentarna ekipa / studeni 2026.</p><h2 id="scout-title">Santiago · B-roll za preostale dane</h2><p>Zbirni popis kadrova, lokacija i mogućih ruta. Biramo područje prema intervjuima, svjetlu i dostupnosti; ovo nije raspored za pojedini dan.</p><p id="scout-progress" class="technical" aria-live="polite"></p></div><a class="button" href="#scout" id="share-guide">Poveznica na vodič ↗</a></div>
-        <div class="scout-toolbar"><label for="scout-group">Područje</label><select id="scout-group"><option value="all">Svih šest područja</option></select><label for="scout-filter">Prikaži</label><select id="scout-filter"><option value="all">Sve lokacije</option><option value="photographed">Fotografirane lokacije</option><option value="new">Nove lokacije za izvid</option></select><span id="scout-count" class="technical" aria-live="polite"></span></div>
-        <p id="scout-group-note" class="scout-group-note"></p>
-        <details id="scout-routes" class="scout-section"><summary>Predložene rute · otvori u Google Maps</summary><div id="scout-routes-body" class="scout-route-grid"></div></details>
-        <details id="scout-general" class="scout-section"></details>
-        <div id="scout-cards" class="scout-cards"></div>
-        <div class="scout-footnote"><p>B-roll popis dopunjen 12. studenoga 2026. Novi termini i pristup provjereni su u službenim izvorima navedenima uz lokacije; prije dolaska ponovno potvrditi. Posjetiteljsko radno vrijeme ne znači dopuštenje za snimanje. Svjetlo i redoslijed ruta su prijedlozi za izvid.</p><p>Za planirano korištenje ulica i nogostupa: <a href="https://www.munistgo.cl/via-publica/" target="_blank" rel="noopener">Santiago · javne površine ↗</a> · <a href="https://transparencia.providencia.cl/Carpeta/VerTabla/23493" target="_blank" rel="noopener">Providencia · postupak za snimanje ↗</a></p></div>
-      </section>
-      <section id="plan" class="shoot-plan" aria-labelledby="plan-title" hidden>
-        <div id="plan-content"></div>
-      </section>
-    </div>
-
-    <section id="archive" class="archive" aria-label="Photograph library">
-      <div class="archive-heading"><h2 class="section-label">Photograph library</h2><span class="technical">Select a frame · explore its place</span></div>
-      <div id="filmstrip" class="filmstrip"></div>
     </section>
-    <p id="load-error" class="load-error" hidden>Photographs could not be loaded. <button onclick="location.reload()">Try again</button></p>
-    <noscript><p class="load-error">Enable JavaScript to explore this photo map. You can also <a href="https://youtu.be/2HaneFA94fo">watch the Santiago film</a>.</p></noscript>
+    <div id="empty" hidden><p id="empty-text"></p><button id="reset">Clear filters</button></div>
+    <noscript>Enable JavaScript to explore these photographs and films.</noscript>
   </main>
-
-  <footer><span>Photographs by Tomislav Rupić</span><span class="footer-note" id="map-footer-note">Pins follow the original photo geotags.</span><a href="#city=all&amp;view=films">Films from the journey</a></footer>
-  <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
-  <dialog id="lightbox" aria-label="Photograph viewer">
-    <div class="lightbox-header"><span id="lightbox-title"></span><button id="close-lightbox" aria-label="Close photograph viewer">Close ×</button></div>
-    <img id="lightbox-image" alt=""><div class="lightbox-footer"><button id="lightbox-prev" aria-label="Previous photograph">← Previous</button><span id="lightbox-index" class="technical"></span><a id="lightbox-directions" class="button" target="_blank" rel="noopener" hidden>Directions ↗</a><button id="lightbox-next" aria-label="Next photograph">Next →</button></div>
+  <footer><span>© Tomislav Rupić</span><span id="collection-count"></span><button id="to-top">Back to top <svg><use href="#arrow"/></svg></button></footer>
+  <div id="announcement" class="sr-only" role="status"></div>
+  <dialog id="lightbox" aria-labelledby="lightbox-title">
+    <div class="viewer-bar">
+      <span id="lightbox-index" class="counter"></span>
+      <button id="lightbox-copy" class="text-action"><svg><use href="#link"/></svg><span>Copy link</span></button>
+      <button id="close-lightbox" aria-label="Close photograph"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="viewer-stage">
+      <button class="round back" id="lightbox-prev" aria-label="Previous photograph"><svg><use href="#arrow"/></svg></button>
+      <img id="lightbox-image" alt="">
+      <button class="round" id="lightbox-next" aria-label="Next photograph"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div class="viewer-foot">
+      <div><h2 id="lightbox-title"></h2><p class="sub" id="lightbox-details"></p></div>
+      <div class="actions">
+        <a id="locate" class="text-action" hidden><svg><use href="#pin"/></svg>Show on map</a>
+        <a id="lightbox-directions" class="text-action" target="_blank" rel="noopener" hidden>Directions <svg><use href="#diagonal"/></svg></a>
+      </div>
+    </div>
   </dialog>
 </body>
 </html>

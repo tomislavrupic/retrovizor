@@ -110,7 +110,19 @@
       "C10",
       "C11",
       "C12",
-      "CL01"
+      "CL01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R11",
+      "R12"
+    ],
+    "covers": [
+      "N01",
+      "R03",
+      "R02"
     ]
   },
   {
@@ -194,7 +206,15 @@
       "C03",
       "CL02",
       "CL03",
-      "CL04"
+      "CL04",
+      "R07",
+      "R08",
+      "R10"
+    ],
+    "covers": [
+      "V66",
+      "V33",
+      "R07"
     ]
   },
   {
@@ -211,7 +231,13 @@
       "V57",
       "V58",
       "V59",
-      "C04"
+      "C04",
+      "R09"
+    ],
+    "covers": [
+      "V53",
+      "V54",
+      "R09"
     ]
   },
   {
@@ -283,7 +309,16 @@
       "U61",
       "U62",
       "U63",
-      "U64"
+      "U64",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ],
+    "covers": [
+      "U07",
+      "U25",
+      "U20"
     ]
   },
   {
@@ -328,14 +363,22 @@
       "PU34",
       "PU35",
       "PU36",
-      "PU37"
+      "PU37",
+      "R17",
+      "R18",
+      "R19"
+    ],
+    "covers": [
+      "PU35",
+      "PU07",
+      "PU36"
     ]
   },
   {
     "id": "buenos-aires",
     "name": "Buenos Aires",
     "country": "Argentina",
-    "description": "95 photographs edited with AI. From tango on Caminito to the cattle fields beyond the city and first light on Avenida 9 de Julio.",
+    "description": "Tango on Caminito, cattle country beyond the city and first light over Avenida 9 de Julio.",
     "photoIds": [
       "BA01",
       "BA02",
@@ -431,7 +474,21 @@
       "BA92",
       "BA93",
       "BA94",
-      "BA95"
+      "BA95",
+      "R20",
+      "R21",
+      "R22",
+      "R23",
+      "R24",
+      "R25",
+      "R26",
+      "R27",
+      "R28"
+    ],
+    "covers": [
+      "BA92",
+      "BA53",
+      "BA58"
     ]
   }
 ]
