@@ -1,7 +1,7 @@
 /* Retrovizor · the archive is static. Only the Map view needs Leaflet. */
 'use strict';
 const $ = id => document.getElementById(id);
-const version = '20261218-archive1';
+const version = '20261218-archive2';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
   cities: [], photos: [], films: [], visible: [], current: null,
@@ -191,6 +191,8 @@ function renderCityFilms() {
 
 function makeIcon(photo, selected) {
   const img = element('img');
+  // Most of the markers are hidden inside clusters until the visitor zooms in.
+  img.loading = 'lazy';
   img.src = photo.thumb;
   img.alt = '';
   return L.divIcon({html: img, className: 'photo-pin' + (selected ? ' selected' : ''), iconSize: [52, 40], iconAnchor: [26, 44]});
