@@ -15,10 +15,13 @@ valparaiso = [p for p in photos if re.fullmatch(r'V\d{2}', p['id'])]
 chile_additions = [p for p in photos if re.fullmatch(r'C\d{2}', p['id'])]
 uruguay_additions = [p for p in photos if re.fullmatch(r'U\d{2}', p['id'])]
 punta_additions = [p for p in photos if re.fullmatch(r'PU\d{2}', p['id'])]
-buenos_aires_additions = [p for p in photos if re.fullmatch(r'BA\d{2}', p['id'])]
+buenos_aires_additions = [p for p in photos if re.fullmatch(r'BA\d{2,3}', p['id'])]
+crew_additions = {f'BTS{i:02}' for i in range(1, 42)}
+assert {pid for pid in photo_ids if pid.startswith('BTS')} == crew_additions
+unplaced = {'R01', 'BTS41'}
 chile_edits = [p for p in photos if re.fullmatch(r'CL\d{2}', p['id'])]
 assert {p['id'] for p in chile_edits} == {'CL01', 'CL02', 'CL03', 'CL04'}
-expected_ba_ids = [f'BA{i:02}' for i in range(1, 96) if i != 66]
+expected_ba_ids = [f'BA{i:02}' for i in range(1, 105) if i != 66]
 assert {p['id'] for p in buenos_aires_additions} == set(expected_ba_ids)
 for folder in ('photos', 'thumbs'):
     assert not (root / 'assets' / folder / 'BA66.jpg').exists()
@@ -28,9 +31,9 @@ assert len(uruguay_additions) == 64
 assert {p['id'] for p in uruguay_additions} == {f'U{i:02}' for i in range(1, len(uruguay_additions) + 1)}
 assert len(chile_additions) == 12
 assert {p['id'] for p in chile_additions} == {f'C{i:02}' for i in range(1, 13)}
-assert len(photos) == 97 + len(archive_additions) + len(valparaiso) + len(chile_additions) + len(chile_edits) + len(uruguay_additions) + len(punta_additions) + len(buenos_aires_additions)
+assert len(photos) == 97 + len(archive_additions) + len(valparaiso) + len(chile_additions) + len(chile_edits) + len(uruguay_additions) + len(punta_additions) + len(buenos_aires_additions) + len(crew_additions)
 assert {p['id'] for p in valparaiso} == {f'V{i:02}' for i in range(1, len(valparaiso) + 1)}
-baseline_photos = [p for p in photos if not p['id'].startswith(('V', 'C', 'U', 'PU', 'BA', 'R'))]
+baseline_photos = [p for p in photos if not p['id'].startswith(('V', 'C', 'U', 'PU', 'BA', 'R', 'BTS'))]
 assert len(baseline_photos) == 97
 assert len({photo['id'] for photo in photos}) == len(photos)
 assert not ({'A03', 'A04', 'A10', 'A22', 'A30', 'A42'} & {p['id'] for p in photos})
@@ -54,19 +57,24 @@ for photo in photos:
             assert -33.6 < photo['lat'] < -33.3 and -70.8 < photo['lng'] < -70.5
     if photo['capturedAt'] is None:
         assert photo['lat'] is None
-        assert photo['id'] == 'PU01' or photo['id'].startswith(('BA', 'CL'))
+        assert photo['id'] in {'PU01', 'BTS41'} or photo['id'].startswith(('BA', 'CL'))
         captured=None
     else:
         assert isinstance(photo['capturedAt'], str) and photo['capturedAt'].strip()
         captured = datetime.fromisoformat(photo['capturedAt'].replace(' ', 'T'))
         assert captured.date().isoformat() >= '2026-11-07'
-    if photo['id'].startswith(('BA', 'CL', 'R')):
+    if photo['id'].startswith(('BA', 'CL', 'R', 'BTS')):
         assert photo['title'].strip()
-        if photo['id'] != 'R01':
+        if photo['id'] not in unplaced:
             assert photo['locationLabel'].strip()
         assert photo['image'] == f"assets/photos/{photo['id']}.jpg"
         assert photo['thumb'] == f"assets/thumbs/{photo['id']}.jpg"
-    if photo['id'].startswith('R'):
+    if photo['id'] in crew_additions:
+        assert (captured is None) == (photo['id'] == 'BTS41')
+        assert (photo['locationLabel'] is None) == (photo['id'] == 'BTS41')
+        if photo['id'] in {'BTS05', 'BTS09', 'BTS15', 'BTS17', 'BTS21', 'BTS27', 'BTS29', 'BTS30', 'BTS35', 'BTS37', 'BTS38', 'BTS40'}:
+            assert photo['lat'] is None
+    elif photo['id'].startswith('R'):
         assert captured is not None and captured.tzinfo is not None
         if photo['id'] == 'R01':
             assert photo['lat'] is None and photo['locationLabel'] is None
@@ -148,9 +156,9 @@ assert next(city for city in cities if city['id']=='buenos-aires')['photoIds'][:
 city_members = {city['id']: set(city['photoIds']) for city in cities}
 assert 'CL01' in city_members['santiago']
 assert {'CL02', 'CL03', 'CL04'} <= city_members['valparaiso']
-assert sum(len(city['photoIds']) for city in cities) == len(photos) - 1
-assert set(city_by_photo) == photo_ids - {'R01'}
-assert mapped_count == 389
+assert sum(len(city['photoIds']) for city in cities) == len(photos) - len(unplaced)
+assert set(city_by_photo) == photo_ids - unplaced
+assert mapped_count == 412
 for city in cities:
     assert len(city['covers']) == len(set(city['covers'])) == 3
     assert set(city['covers']) <= set(city['photoIds'])
@@ -185,5 +193,12 @@ version = re.search(r"const version = '([^']+)'", app).group(1)
 assert all(f'{file}?v={version}' in html for file in ['app.js', 'style.css'])
 opening = re.findall(r"'([A-Z0-9]+)'", app.split('const opening = [')[1].split(']')[0])
 assert len(opening) == len(set(opening)) and set(opening) <= photo_ids
+crew = app.split('const crew = {')[1].split('};')[0]
+covers, selection = crew.split('photoIds:')
+crew_ids = re.findall(r"'([A-Z0-9]+)'", selection)
+assert len(crew_ids) == 46
+assert set(crew_ids) == crew_additions | {'R03', 'N09', 'PU02', 'BA83', 'BA85'}
+assert set(crew_ids) <= photo_ids
+assert set(re.findall(r"'([A-Z0-9]+)'", covers)) <= set(crew_ids)
 print(f'PASS · {len(photos)} photographs · {mapped_count} mapped · {len(cities)} collections · {len(films)} films')
 print('PASS · media, metadata, private locations, navigation, catalogues and cache versions')

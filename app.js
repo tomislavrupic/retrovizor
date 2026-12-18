@@ -1,7 +1,7 @@
 /* Retrovizor · the archive is static. Only the Map view needs Leaflet. */
 'use strict';
 const $ = id => document.getElementById(id);
-const version = '20261218-archive3';
+const version = '20261218-archive4';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
   cities: [], photos: [], films: [], visible: [], current: null,
@@ -20,10 +20,25 @@ const opening = [
   'R15','R20','R19','R24','R27','R18','R14','R21','R25','R17','R28','R22','R13','R26','R16','R23','U64','BA55','M07','BA50','PU36','BA49','V53','U07','BA28','BA90','BA35','PU14'
 ];
 const rank = new Map(opening.map((id, i) => [id, i]));
+// A cross-city selection. Reuse existing photographs and their original links.
+const crew = {
+  id: 'bts', name: 'Behind the scenes', covers: ['BTS23', 'BTS14', 'BTS39'],
+  photoIds: [
+    'BTS41','BTS24','BTS07','BTS16','BTS40','BTS01','BA85','BTS22',
+    'BTS02','BTS10','BTS03','BTS14','BTS04','R03','N09','BTS05',
+    'BTS06','BTS08','BTS09','BTS11','BTS12','BTS13','BTS15','BTS17',
+    'BTS18','BTS19','BTS20','BTS21','PU02','BTS23','BTS25','BTS26',
+    'BTS27','BTS28','BTS29','BTS30','BTS31','BTS32','BTS33','BTS34',
+    'BTS35','BTS36','BTS37','BTS38','BA83','BTS39'
+  ]
+};
+const crewRank = new Map(crew.photoIds.map((id, i) => [id, i]));
+const collection = id => id === crew.id ? crew : state.cities.find(c => c.id === id);
+const inCollection = (photo, id) => id === 'all' || (id === crew.id
+  ? crewRank.has(photo.id) : cityFor.get(photo.id)?.id === id);
 const pad = n => String(n).padStart(2, '0');
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const hasPhotoLocation = p => Number.isFinite(p?.lat) && Number.isFinite(p?.lng);
-const cityPhotos = () => state.city === 'all' ? state.photos : state.photos.filter(p => cityFor.get(p.id)?.id === state.city);
 const announce = text => { $('announcement').textContent = text; };
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
@@ -49,6 +64,7 @@ function matches(text) {
 }
 function ordered(a, b) {
   if (state.order === 'curated') {
+    if (state.city === crew.id) return crewRank.get(a.id) - crewRank.get(b.id);
     const diff = (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity);
     if (diff) return diff;
   }
@@ -88,8 +104,9 @@ async function copyPhoto(event) {
 }
 function renderNavigation() {
   const collections = [{id: 'all', name: 'All'}, ...state.cities];
+  if (state.view !== 'films') collections.splice(1, 0, crew);
   const citySelect = $('city-select');
-  if (!citySelect.length) {
+  if (citySelect.length !== collections.length) {
     citySelect.replaceChildren(...collections.map(c => new Option(c.id === 'all' ? 'All places' : c.name, c.id)));
   }
   citySelect.value = state.city;
@@ -104,7 +121,8 @@ function renderNavigation() {
   document.querySelectorAll('[data-view]').forEach(link => {
     if (link.dataset.view === state.view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
-    link.href = archiveHash(link.dataset.view);
+    const leaveCrew = link.dataset.view === 'films' && state.city === crew.id;
+    link.href = archiveHash(link.dataset.view, leaveCrew ? 'all' : state.city);
   });
   const active = document.querySelector('.city-button[aria-current]');
   $('city-navigation').scrollLeft = active.offsetLeft - $('city-navigation').offsetLeft - 32;
@@ -113,16 +131,16 @@ function renderFeature() {
   $('feature').hidden = state.view !== 'gallery' || state.searching;
   if ($('feature').hidden) return;
   const single = state.city !== 'all';
-  const slides = single ? state.cities.find(c => c.id === state.city).covers :
+  const slides = single ? collection(state.city).covers :
     featuredCities.map(id => state.cities.find(c => c.id === id).covers[0]);
   state.feature = (state.feature + slides.length) % slides.length;
   const p = byId.get(slides[state.feature]);
-  const city = cityFor.get(p.id);
+  const city = single ? collection(state.city) : cityFor.get(p.id);
   $('feature-image').src = p.image;
   $('feature-image').alt = p.title;
   $('open-feature').dataset.id = p.id;
   $('open-feature').setAttribute('aria-label', 'Open ' + p.title);
-  $('feature-meta').textContent = city.country + '  /  2026';
+  $('feature-meta').textContent = (city === crew ? crew.photoIds.length + ' photographs' : city.country) + '  /  2026';
   $('city-title').textContent = city.name;
   $('feature-city').href = archiveHash('gallery', city.id, single ? p : undefined);
   $('feature-city').setAttribute('aria-label', single ? 'Open ' + p.title : 'View ' + city.name + ' photographs');
@@ -348,7 +366,7 @@ function showSearch(open) {
 let galleryPhotos = [];
 function render(requested) {
   const gallery = state.view === 'gallery', map = state.view === 'map';
-  const name = state.cities.find(c => c.id === state.city)?.name;
+  const name = collection(state.city)?.name;
   const title = $(state.view + '-tab').textContent;
   document.title = (name || title) + ' — Retrovizor';
   $('archive-title').textContent = [title, name].filter(Boolean).join(' · ');
@@ -363,7 +381,7 @@ function render(requested) {
   $('query').value = state.query;
   renderFeature();
   renderNavigation();
-  const pool = cityPhotos().filter(p => matches(searchText.get(p.id)) && (!map || hasPhotoLocation(p)));
+  const pool = state.photos.filter(p => inCollection(p, state.city) && matches(searchText.get(p.id)) && (!map || hasPhotoLocation(p)));
   if (map) {
     const places = [...new Set(pool.map(p => p.locationLabel))].sort();
     if (!places.includes(state.place)) state.place = '';
@@ -404,8 +422,8 @@ function selectHash() {
   const oldView = state.view, oldCity = state.city;
   state.view = ['gallery','films','map'].includes(view) ? view : 'gallery';
   if (requested && (state.view === 'films' || !hasPhotoLocation(requested))) state.view = 'gallery';
-  state.city = state.cities.some(c => c.id === city) ? city : 'all';
-  if (requested && state.city !== 'all' && cityFor.get(requested.id)?.id !== state.city) state.city = 'all';
+  state.city = collection(city) && !(city === crew.id && state.view === 'films') ? city : 'all';
+  if (requested && !inCollection(requested, state.city)) state.city = 'all';
   state.place = state.view === 'map' ? params.get('place') || '' : '';
   state.order = ['latest','oldest'].includes(params.get('sort')) ? params.get('sort') : 'curated';
   state.query = params.get('q') || '';
@@ -508,7 +526,8 @@ async function start() {
       photo.timestamp = photo.capturedAt ? Date.parse(photo.capturedAt.replace(' ','T')) : null;
       byId.set(photo.id, photo);
       const city = cityFor.get(photo.id);
-      searchText.set(photo.id, normalize([photo.title, details(photo), photo.category, city?.name, city?.country].join(' ')));
+      const tags = crewRank.has(photo.id) ? 'BTS crew behind the scenes' : '';
+      searchText.set(photo.id, normalize([photo.title, details(photo), photo.category, city?.name, city?.country, tags].join(' ')));
     }
     bindControls();
     selectHash();

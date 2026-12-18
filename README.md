@@ -4,16 +4,18 @@
 
 Tomislav Rupić’s archive of a journey through Chile, Uruguay and Argentina in November and December 2026.
 
-Browse 414 photographs and five films. The opening sequence brings together street scenes, landscapes and portraits from across the trip. Choose a destination, switch to a compact grid or sort by capture date. Press **/** to search by subject or place. In the viewer, swipe or use the arrow keys to browse, press **Escape** to close, or copy a link to a single photograph.
+Browse 464 photographs and five films. The opening sequence brings together street scenes, landscapes and portraits from across the trip. Choose a destination, switch to a compact grid or sort by capture date. Press **/** to search by subject or place. In the viewer, swipe or use the arrow keys to browse, press **Escape** to close, or copy a link to a single photograph.
 
-- [Santiago](https://tomislavrupic.github.io/retrovizor/#city=santiago&view=gallery) · 113 photographs
-- [Valparaíso](https://tomislavrupic.github.io/retrovizor/#city=valparaiso&view=gallery) · 79 photographs
-- [Viña del Mar](https://tomislavrupic.github.io/retrovizor/#city=vina-del-mar&view=gallery) · 10 photographs
-- [Montevideo](https://tomislavrupic.github.io/retrovizor/#city=montevideo&view=gallery) · 68 photographs
-- [Punta coast](https://tomislavrupic.github.io/retrovizor/#city=punta&view=gallery) · 40 photographs
-- [Buenos Aires](https://tomislavrupic.github.io/retrovizor/#city=buenos-aires&view=gallery) · 103 photographs
+[Behind the scenes](https://tomislavrupic.github.io/retrovizor/#city=bts&view=gallery) brings together 46 crew photographs from across the trip. These photographs also appear in the main archive.
 
-One photograph appears only in the main archive. The map includes 389 photographs with public camera coordinates. A pin marks where the photographer stood. Some photographs carry only a general place name, and private locations stay off the map. The viewer identifies AI edits and preserves the full framing of each image.
+- [Santiago](https://tomislavrupic.github.io/retrovizor/#city=santiago&view=gallery) · 125 photographs
+- [Valparaíso](https://tomislavrupic.github.io/retrovizor/#city=valparaiso&view=gallery) · 85 photographs
+- [Viña del Mar](https://tomislavrupic.github.io/retrovizor/#city=vina-del-mar&view=gallery) · 11 photographs
+- [Montevideo](https://tomislavrupic.github.io/retrovizor/#city=montevideo&view=gallery) · 73 photographs
+- [Punta coast](https://tomislavrupic.github.io/retrovizor/#city=punta&view=gallery) · 47 photographs
+- [Buenos Aires](https://tomislavrupic.github.io/retrovizor/#city=buenos-aires&view=gallery) · 121 photographs
+
+The interview and the undated crew portrait have no city assignment. The map includes 412 photographs with public camera coordinates. A pin marks where the photographer stood. Some photographs carry only a general place name, and private locations stay off the map. The viewer identifies AI edits and preserves the full framing of each image.
 
 ## Local preview
 
