@@ -163,16 +163,18 @@ footer svg{width:16px;transform:rotate(-90deg)}
   #gallery.compact{grid-template-columns:repeat(8,minmax(0,1fr))}
   .views,.city-button,.header-end{font-size:17px}
 }
+@media(min-width:1081px) and (max-width:1270px){
+  #city-navigation{gap:clamp(8px,calc(10vw - 100px),18px)}
+}
 @media(max-width:1150px){
   .toolbar{gap:20px}
-  #city-navigation{gap:13px}
   #gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
   #gallery.compact{grid-template-columns:repeat(5,minmax(0,1fr))}
   .views{gap:30px}
   .header-end{gap:15px}
   .header-end span{padding-right:15px}
 }
-@media(max-width:1220px){
+@media(max-width:1300px){
   .toolbar:has(#map-tools:not([hidden])) #city-navigation{display:none}
   .toolbar:has(#map-tools:not([hidden])) .mobile-city{display:flex}
 }

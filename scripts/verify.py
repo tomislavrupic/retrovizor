@@ -10,7 +10,7 @@ cities = json.loads((root / 'cities.json').read_text())
 city_by_photo = {pid: city['id'] for city in cities for pid in city['photoIds']}
 photo_ids = {p['id'] for p in photos}
 archive_additions = [p for p in photos if re.fullmatch(r'R\d{2}', p['id'])]
-assert {p['id'] for p in archive_additions} == {f'R{i:02}' for i in range(1, 29)}
+assert {p['id'] for p in archive_additions} == {f'R{i:02}' for i in range(1, 55)}
 valparaiso = [p for p in photos if re.fullmatch(r'V\d{2}', p['id'])]
 chile_additions = [p for p in photos if re.fullmatch(r'C\d{2}', p['id'])]
 uruguay_additions = [p for p in photos if re.fullmatch(r'U\d{2}', p['id'])]
@@ -45,6 +45,8 @@ for photo in photos:
         collection = city_by_photo[photo['id']]
         if photo['id'] == 'R28':
             assert collection == 'buenos-aires' and -34.6 < photo['lat'] < -34.5 and -59.2 < photo['lng'] < -59.1
+        elif collection == 'la-plata':
+            assert -34.94 < photo['lat'] < -34.87 and -58.04 < photo['lng'] < -57.94
         elif collection == 'buenos-aires':
             assert -34.8 < photo['lat'] < -34.4 and -58.6 < photo['lng'] < -58.2
         elif collection == 'punta':
@@ -79,6 +81,8 @@ for photo in photos:
         if photo['id'] == 'R01':
             assert photo['lat'] is None and photo['locationLabel'] is None
             assert photo['id'] not in city_by_photo
+        elif photo['id'] in {'R29', 'R30'}:
+            assert photo['lat'] is None and city_by_photo[photo['id']] == 'vina-del-mar'
         else:
             assert photo['lat'] is not None
     elif photo['id'].startswith('CL'):
@@ -151,14 +155,15 @@ for reference in re.findall(r'(?:src|href)="([^"#]+)"', (root / 'index.html').re
 films=json.loads((root/'films.json').read_text())
 city_ids={city['id'] for city in cities}
 assert len(city_ids)==len(cities)
-assert {'santiago','valparaiso','vina-del-mar','montevideo','punta','buenos-aires'} <= city_ids
+assert {'santiago','valparaiso','vina-del-mar','montevideo','punta','buenos-aires','la-plata'} <= city_ids
 assert next(city for city in cities if city['id']=='buenos-aires')['photoIds'][:len(expected_ba_ids)] == expected_ba_ids
 city_members = {city['id']: set(city['photoIds']) for city in cities}
+assert city_members['la-plata'] == {'BTS35'} | {f'R{i}' for i in range(42,48)}
 assert 'CL01' in city_members['santiago']
 assert {'CL02', 'CL03', 'CL04'} <= city_members['valparaiso']
 assert sum(len(city['photoIds']) for city in cities) == len(photos) - len(unplaced)
 assert set(city_by_photo) == photo_ids - unplaced
-assert mapped_count == 412
+assert mapped_count == 436
 for city in cities:
     assert len(city['covers']) == len(set(city['covers'])) == 3
     assert set(city['covers']) <= set(city['photoIds'])

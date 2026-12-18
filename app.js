@@ -1,20 +1,22 @@
 /* Retrovizor · the archive is static. Only the Map view needs Leaflet. */
 'use strict';
 const $ = id => document.getElementById(id);
-const version = '20261218-archive4';
+const version = '20261218-archive5';
+const defaultOrder = 'oldest';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
   cities: [], photos: [], films: [], visible: [], current: null,
-  city: 'all', view: 'gallery', query: '', place: '', order: 'curated',
+  city: 'all', view: 'gallery', query: '', place: '', order: defaultOrder,
   feature: 0, searching: false, map: null, clusters: null, markers: new Map()
 };
 const byId = new Map();
 const cityFor = new Map();
 const searchText = new Map();
-const featuredCities = ['buenos-aires', 'santiago', 'punta', 'valparaiso', 'montevideo', 'vina-del-mar'];
-// A short opening sequence. The rest of the archive follows capture time.
+const featuredCities = ['santiago', 'vina-del-mar', 'valparaiso', 'montevideo', 'punta', 'buenos-aires', 'la-plata'];
+// Only used when the visitor selects Curated.
 const opening = [
   'BA53','R03','BA22','V54','R04','V33','U25','BA58','PU35','R02','BA42','V59',
+  'R43','R54','R35','R48','R33','R53','R36','R34',
   'R06','BA75','N01','U34','R09','BA54','R11','BA92','R05','V37','PU30','R08',
   'U39','R07','BA79','BA68','BA77','R12','R10','BA95','R01','V30','BA81','PU07',
   'R15','R20','R19','R24','R27','R18','R14','R21','R25','R17','R28','R22','R13','R26','R16','R23','U64','BA55','M07','BA50','PU36','BA49','V53','U07','BA28','BA90','BA35','PU14'
@@ -34,6 +36,7 @@ const crew = {
 };
 const crewRank = new Map(crew.photoIds.map((id, i) => [id, i]));
 const collection = id => id === crew.id ? crew : state.cities.find(c => c.id === id);
+const hasFilm = id => id === 'all' || state.films.some(f => f.cityIds.includes(id));
 const inCollection = (photo, id) => id === 'all' || (id === crew.id
   ? crewRank.has(photo.id) : cityFor.get(photo.id)?.id === id);
 const pad = n => String(n).padStart(2, '0');
@@ -87,7 +90,7 @@ function archiveHash(view = state.view, city = state.city, photo, filters = true
   if (photo) params.set('photo', photo.id);
   if (filters && state.query) params.set('q', state.query);
   if (filters && view === 'map' && city === state.city && state.place) params.set('place', state.place);
-  if (filters && view === 'gallery' && state.order !== 'curated') params.set('sort', state.order);
+  if (filters && view === 'gallery' && state.order !== defaultOrder) params.set('sort', state.order);
   return '#' + params;
 }
 function replaceHash() { history.replaceState(null, '', archiveHash()); }
@@ -103,8 +106,8 @@ async function copyPhoto(event) {
   } catch { window.prompt('Copy the link to this photograph', url.href); }
 }
 function renderNavigation() {
-  const collections = [{id: 'all', name: 'All'}, ...state.cities];
-  if (state.view !== 'films') collections.splice(1, 0, crew);
+  const available = state.view === 'films' ? state.cities.filter(c => hasFilm(c.id)) : [crew, ...state.cities];
+  const collections = [{id: 'all', name: 'All'}, ...available];
   const citySelect = $('city-select');
   if (citySelect.length !== collections.length) {
     citySelect.replaceChildren(...collections.map(c => new Option(c.id === 'all' ? 'All places' : c.name, c.id)));
@@ -121,8 +124,8 @@ function renderNavigation() {
   document.querySelectorAll('[data-view]').forEach(link => {
     if (link.dataset.view === state.view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
-    const leaveCrew = link.dataset.view === 'films' && state.city === crew.id;
-    link.href = archiveHash(link.dataset.view, leaveCrew ? 'all' : state.city);
+    const allFilms = link.dataset.view === 'films' && !hasFilm(state.city);
+    link.href = archiveHash(link.dataset.view, allFilms ? 'all' : state.city);
   });
   const active = document.querySelector('.city-button[aria-current]');
   $('city-navigation').scrollLeft = active.offsetLeft - $('city-navigation').offsetLeft - 32;
@@ -422,10 +425,10 @@ function selectHash() {
   const oldView = state.view, oldCity = state.city;
   state.view = ['gallery','films','map'].includes(view) ? view : 'gallery';
   if (requested && (state.view === 'films' || !hasPhotoLocation(requested))) state.view = 'gallery';
-  state.city = collection(city) && !(city === crew.id && state.view === 'films') ? city : 'all';
+  state.city = collection(city) && (state.view !== 'films' || hasFilm(city)) ? city : 'all';
   if (requested && !inCollection(requested, state.city)) state.city = 'all';
   state.place = state.view === 'map' ? params.get('place') || '' : '';
-  state.order = ['latest','oldest'].includes(params.get('sort')) ? params.get('sort') : 'curated';
+  state.order = ['latest','curated'].includes(params.get('sort')) ? params.get('sort') : defaultOrder;
   state.query = params.get('q') || '';
   state.searching = Boolean(state.query);
   if (oldCity !== state.city) state.feature = 0;

@@ -227,7 +227,8 @@
       "BTS12",
       "BTS13",
       "BTS14",
-      "BTS15"
+      "BTS15",
+      "R54"
     ],
     "covers": [
       "V66",
@@ -251,7 +252,12 @@
       "V59",
       "C04",
       "R09",
-      "BTS16"
+      "BTS16",
+      "R29",
+      "R30",
+      "R31",
+      "R32",
+      "R33"
     ],
     "covers": [
       "V53",
@@ -337,7 +343,10 @@
       "BTS21",
       "BTS22",
       "BTS30",
-      "BTS31"
+      "BTS31",
+      "R34",
+      "R40",
+      "R41"
     ],
     "covers": [
       "U07",
@@ -397,7 +406,12 @@
       "BTS26",
       "BTS27",
       "BTS28",
-      "BTS29"
+      "BTS29",
+      "R35",
+      "R36",
+      "R37",
+      "R38",
+      "R39"
     ],
     "covers": [
       "PU35",
@@ -526,17 +540,42 @@
       "BTS32",
       "BTS33",
       "BTS34",
-      "BTS35",
       "BTS36",
       "BTS37",
       "BTS38",
       "BTS39",
-      "BTS40"
+      "BTS40",
+      "R48",
+      "R49",
+      "R50",
+      "R51",
+      "R52",
+      "R53"
     ],
     "covers": [
       "BA92",
       "BA53",
       "BA58"
+    ]
+  },
+  {
+    "id": "la-plata",
+    "name": "La Plata",
+    "country": "Argentina",
+    "description": "From the miniature streets of Gonnet to the cathedral on Plaza Moreno.",
+    "photoIds": [
+      "R42",
+      "R43",
+      "R44",
+      "R45",
+      "R46",
+      "R47",
+      "BTS35"
+    ],
+    "covers": [
+      "R43",
+      "R47",
+      "R45"
     ]
   }
 ]
