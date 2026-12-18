@@ -109,7 +109,8 @@
       "C09",
       "C10",
       "C11",
-      "C12"
+      "C12",
+      "CL01"
     ]
   },
   {
@@ -190,7 +191,10 @@
       "V78",
       "C01",
       "C02",
-      "C03"
+      "C03",
+      "CL02",
+      "CL03",
+      "CL04"
     ]
   },
   {
@@ -331,7 +335,7 @@
     "id": "buenos-aires",
     "name": "Buenos Aires",
     "country": "Argentina",
-    "description": "Somewhere between a walk and a memory. 58 photographs edited with AI, from the skyline to the streets and a little tango.",
+    "description": "95 photographs edited with AI. From tango on Caminito to the cattle fields beyond the city and first light on Avenida 9 de Julio.",
     "photoIds": [
       "BA01",
       "BA02",
@@ -390,7 +394,44 @@
       "BA55",
       "BA56",
       "BA57",
-      "BA58"
+      "BA58",
+      "BA59",
+      "BA60",
+      "BA61",
+      "BA62",
+      "BA63",
+      "BA64",
+      "BA65",
+      "BA66",
+      "BA67",
+      "BA68",
+      "BA69",
+      "BA70",
+      "BA71",
+      "BA72",
+      "BA73",
+      "BA74",
+      "BA75",
+      "BA76",
+      "BA77",
+      "BA78",
+      "BA79",
+      "BA80",
+      "BA81",
+      "BA82",
+      "BA83",
+      "BA84",
+      "BA85",
+      "BA86",
+      "BA87",
+      "BA88",
+      "BA89",
+      "BA90",
+      "BA91",
+      "BA92",
+      "BA93",
+      "BA94",
+      "BA95"
     ]
   }
 ]
