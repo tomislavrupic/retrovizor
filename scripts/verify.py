@@ -18,8 +18,10 @@ punta_additions = [p for p in photos if re.fullmatch(r'PU\d{2}', p['id'])]
 buenos_aires_additions = [p for p in photos if re.fullmatch(r'BA\d{2}', p['id'])]
 chile_edits = [p for p in photos if re.fullmatch(r'CL\d{2}', p['id'])]
 assert {p['id'] for p in chile_edits} == {'CL01', 'CL02', 'CL03', 'CL04'}
-assert len(buenos_aires_additions) == 95
-assert {p['id'] for p in buenos_aires_additions} == {f'BA{i:02}' for i in range(1, 96)}
+expected_ba_ids = [f'BA{i:02}' for i in range(1, 96) if i != 66]
+assert {p['id'] for p in buenos_aires_additions} == set(expected_ba_ids)
+for folder in ('photos', 'thumbs'):
+    assert not (root / 'assets' / folder / 'BA66.jpg').exists()
 assert len(punta_additions) == 37
 assert {p['id'] for p in punta_additions} == {f'PU{i:02}' for i in range(1,38)}
 assert len(uruguay_additions) == 64
@@ -142,7 +144,7 @@ films=json.loads((root/'films.json').read_text())
 city_ids={city['id'] for city in cities}
 assert len(city_ids)==len(cities)
 assert {'santiago','valparaiso','vina-del-mar','montevideo','punta','buenos-aires'} <= city_ids
-assert next(city for city in cities if city['id']=='buenos-aires')['photoIds'][:95] == [f'BA{i:02}' for i in range(1, 96)]
+assert next(city for city in cities if city['id']=='buenos-aires')['photoIds'][:len(expected_ba_ids)] == expected_ba_ids
 city_members = {city['id']: set(city['photoIds']) for city in cities}
 assert 'CL01' in city_members['santiago']
 assert {'CL02', 'CL03', 'CL04'} <= city_members['valparaiso']

@@ -1,7 +1,7 @@
 /* Retrovizor · the archive is static. Only the Map view needs Leaflet. */
 'use strict';
 const $ = id => document.getElementById(id);
-const version = '20261218-archive2';
+const version = '20261218-archive3';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
   cities: [], photos: [], films: [], visible: [], current: null,

@@ -3927,17 +3927,6 @@
     "thumb": "assets/thumbs/BA65.jpg"
   },
   {
-    "id": "BA66",
-    "title": "Police on the sidewalk",
-    "lat": null,
-    "lng": null,
-    "capturedAt": null,
-    "locationLabel": "Buenos Aires, Argentina",
-    "category": "street",
-    "image": "assets/photos/BA66.jpg",
-    "thumb": "assets/thumbs/BA66.jpg"
-  },
-  {
     "id": "BA67",
     "title": "Tango under the pendant lights",
     "lat": -34.639725,
